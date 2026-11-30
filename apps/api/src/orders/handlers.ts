@@ -12,5 +12,9 @@ export async function createOrder(req: Request, res: Response) {
     data: { total: req.body.total, status: "pending" },
   });
   await chargeOrder(order.id, order.total);
+  await fetch("https://hooks.slack.com/services/orders", {
+    method: "POST",
+    body: JSON.stringify({ text: `New order ${order.id}` }),
+  });
   res.status(201).json(order);
 }
